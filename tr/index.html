@@ -74,8 +74,8 @@
       </a></li>
       <li class="s-signal"><a href="#failover">
         <span class="label">Bisoft · veritabanı failover</span>
-        <span class="num"><del>15–30 min</del><span class="new">10 sn altı</span></span>
-        <p>Kubernetes üzerindeki PostgreSQL kendiliğinden devralıyor.</p>
+        <span class="num"><span class="new">5</span><span class="of">PostgreSQL pod’u</span></span>
+        <p>Kubernetes’te çalıştırdığım en büyük küme. Her düğüm ana sunucuyu kendi buluyor.</p>
       </a></li>
       <li class="s-sheet"><a href="#neurolit">
         <span class="label">NeuroLit · kaynaklı cevaplar</span>
@@ -384,7 +384,7 @@
       <div class="meta">
         <span class="area">Backend · Altyapı</span>
         <span class="label">Staj · Bisoft, Ankara</span>
-        <h3>Kubernetes üzerinde otomatik PostgreSQL failover</h3>
+        <h3>Bir PostgreSQL failover kümesini Kubernetes’e taşımak</h3>
         <dl>
           <div><dt class="label">Rol</dt><dd>Backend ve DevOps stajyeri</dd></div>
           <div><dt class="label">Ne zaman</dt><dd>Temmuz–Ağustos 2025</dd></div>
@@ -392,24 +392,25 @@
         </dl>
       </div>
       <div class="story">
-        <p class="outcome"><span class="label">Sonuç</span> Kurtarma süresi elle 15–30 dakikadan, kimse müdahale etmeden 10 saniyenin altına indi.</p>
+        <p class="outcome"><span class="label">Sonuç</span> Kubernetes üzerinde en fazla beş PostgreSQL pod’lu bir küme. Her düğüm ana sunucuyu buluyor, yedek olarak katılıyor ve iki ana sunucu görürse başlamıyor.</p>
         <div class="prose kids">
-          <p><b>Sorun.</b> Ana PostgreSQL sunucusu çöktüğünde birinin bunu fark etmesi, bağlanması ve yedek sunucuyu elle devreye alması gerekiyordu. Bu 15–30 dakika sürüyordu ve uygulama bu süre boyunca kapalı kalıyordu.</p>
-          <p><b>Ne yaptım.</b> WAL streaming replication ile eşzamanlı tutulan bir ana–yedek sunucu çifti kurdum; yedek sunucu <code>pg_basebackup</code> ile otomatik oluşturuluyor, kurulum Bash ile betikleniyor. Sonra kümeyi Kubernetes’e taşıdım (StatefulSet’ler, kalıcı birimler, ConfigMap’ler, Secret’lar ve headless Service) ve şirketin mevcut failover araçlarına bağladım. O araçları ben yazmadım; benim payım kümenin onlarla çalışmasını sağlamak ve failover’ı uçtan uca, tekrar tekrar test etmekti.</p>
+          <p><b>Sorun.</b> Failover’dan sonra ana sunucu artık başka bir sunucudur; Kubernetes’te adresler de değişir. Eski ayarlarla başlayan bir düğüm yanlış sunucuyu izleyebilir ya da ikinci bir ana sunucu olarak açılabilir.</p>
+          <p><b>Ne yaptım.</b> Bisoft’un, yedek sunucunun ne zaman devreye alınacağına karar veren bir failover yöneticisi zaten vardı. Onu ben yazmadım. PostgreSQL 16 ile birlikte Docker’a aldım, çalışmasını engelleyen PostgreSQL 12 yollarını ve devreye alma hatasını düzelttim, kümeyi Kubernetes’e taşıdım (StatefulSet, kalıcı birimler, ConfigMap, Secret ve headless Service).</p>
+          <p>Her düğümün açılışta çalıştırdığı Bash betiğini de yazdım. Betik güncel ana sunucuyu DNS üzerinden buluyor ve düğümü ona yedek olarak bağlıyor. Eski ana sunucu failover’dan sonra geri sarılamazsa onu yeni bir kopyadan baştan kuruyor.</p>
+          <p><b>Ne bozuldu.</b> Bilerek failover tetikledim ve her hatanın nedenini buldum.</p>
         </div>
         <figure>
-          <div class="bars" role="img" aria-label="Yedek sunucunun devralma süresi: elle 15–30 dakika, otomatik 10 saniyenin altında, ölçekli çizim.">
-            <div class="bar-row">
-              <div class="bar-label">Elle<span>15–30 dakika</span></div>
-              <div class="track"><div class="b span"></div><div class="b best"></div></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-label">Otomatik<span>10 saniyenin altında</span></div>
-              <div class="track"><div class="b auto"></div></div>
-            </div>
+          <div class="table-scroll">
+            <table class="causes">
+              <caption class="sr">Failover testlerinde bulunan hatalar ve nedenleri</caption>
+              <thead><tr><th scope="col">Ne gördüm</th><th scope="col">Nedeni neydi</th></tr></thead>
+              <tbody>
+                <tr><td>Bir yedek sunucu sürekli yeniden başlıyordu</td><td>Parolası eksikti</td></tr>
+                <tr><td>Eski ana sunucu kümeye geri katılamıyordu</td><td>Yeni ana sunucu devreye alınınca geçmişi ondan ayrılmıştı</td></tr>
+                <tr><td>Durum sayfası hata veriyordu</td><td>Açık bir veritabanı bağlantısını JSON’a çevirmeye çalışıyordu</td></tr>
+              </tbody>
+            </table>
           </div>
-          <p class="scale" aria-hidden="true"><span>0</span><span>10 dk</span><span>20 dk</span><span>30 dk</span></p>
-          <figcaption>Ölçekli çizim. Üst çubuğun koyu yarısı en iyi durum, 15 dakika. Bu ölçekte 10 saniye, vurgunun içindeki ince çizgi.</figcaption>
         </figure>
       </div>
     </article>
@@ -483,7 +484,7 @@
         <div>
           <h3>Backend ve DevOps stajyeri</h3>
           <p class="where">Bisoft Bilgi Teknolojileri, Ankara</p>
-          <p>Kubernetes üzerinde PostgreSQL failover’ını otomatikleştirdim; kurtarma süresi 15–30 dakikadan 10 saniyenin altına indi.</p>
+          <p>Bir PostgreSQL failover kümesini Kubernetes’e taşıdım; düğümlerin ana sunucuyu bulmasını ve failover’dan sonra geri katılmasını sağlayan Bash betiğini yazdım.</p>
         </div>
       </li>
       <li>

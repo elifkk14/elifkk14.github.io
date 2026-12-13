@@ -8,7 +8,7 @@ SRC = sys.argv[1] + "/index.html"
 DST = sys.argv[1] + "/tr/index.html"
 
 KEEP = {  # identical in both languages
-    'ek', 'EN', 'Elif Konak', 'Ankara', 'neurolit-2e56.onrender.com', '15–30 min', '2.37 GB', '805 MB',
+    'ek', 'EN', 'Elif Konak', 'Ankara', 'neurolit-2e56.onrender.com', '2.37 GB', '805 MB',
     'MRI', 'PET', 'MATLAB · SPM', 'PyTorch Lightning · MONAI', 'Gatherly', 'pg_basebackup',
     '39 ms', '43 ms', '3 ms', 'elif.konak@yahoo.com.tr', 'GitHub ↗', 'LinkedIn ↗',
     'Godetya Yapay Zeka ve Mühendislik, Ankara', 'Bisoft Bilgi Teknolojileri, Ankara',
@@ -18,6 +18,44 @@ KEEP = {  # identical in both languages
 }
 
 T = {
+    'PostgreSQL pods':
+        'PostgreSQL pod’u',
+    'The largest cluster I ran on Kubernetes. Each node finds the primary by itself.':
+        'Kubernetes’te çalıştırdığım en büyük küme. Her düğüm ana sunucuyu kendi buluyor.',
+    'Moving a PostgreSQL failover cluster to Kubernetes':
+        'Bir PostgreSQL failover kümesini Kubernetes’e taşımak',
+    'A cluster of up to five PostgreSQL pods on Kubernetes. Each node finds the primary, joins as a standby, and refuses to start if it sees two primaries.':
+        'Kubernetes üzerinde en fazla beş PostgreSQL pod’lu bir küme. Her düğüm ana sunucuyu buluyor, yedek olarak katılıyor ve iki ana sunucu görürse başlamıyor.',
+    'After a failover, the primary is a different server, and on Kubernetes the addresses change too. A node that starts with old settings can follow the wrong server or come up as a second primary.':
+        'Failover’dan sonra ana sunucu artık başka bir sunucudur; Kubernetes’te adresler de değişir. Eski ayarlarla başlayan bir düğüm yanlış sunucuyu izleyebilir ya da ikinci bir ana sunucu olarak açılabilir.',
+    'Bisoft already had a failover manager that decides when to promote a standby. I did not write it. I packaged it with PostgreSQL 16 in Docker, fixed the PostgreSQL 12 paths and the promotion bug that stopped it from working, and moved the cluster to Kubernetes (StatefulSet, persistent volumes, ConfigMap, Secret and a headless Service).':
+        'Bisoft’un, yedek sunucunun ne zaman devreye alınacağına karar veren bir failover yöneticisi zaten vardı. Onu ben yazmadım. PostgreSQL 16 ile birlikte Docker’a aldım, çalışmasını engelleyen PostgreSQL 12 yollarını ve devreye alma hatasını düzelttim, kümeyi Kubernetes’e taşıdım (StatefulSet, kalıcı birimler, ConfigMap, Secret ve headless Service).',
+    'I also wrote the Bash script each node runs when it starts. It finds the current primary through DNS and joins it as a standby. If a former primary cannot be rewound after a failover, the script rebuilds it from a fresh copy.':
+        'Her düğümün açılışta çalıştırdığı Bash betiğini de yazdım. Betik güncel ana sunucuyu DNS üzerinden buluyor ve düğümü ona yedek olarak bağlıyor. Eski ana sunucu failover’dan sonra geri sarılamazsa onu yeni bir kopyadan baştan kuruyor.',
+    'What broke.':
+        'Ne bozuldu.',
+    'I triggered failovers on purpose and traced each failure to its cause.':
+        'Bilerek failover tetikledim ve her hatanın nedenini buldum.',
+    'Failures found while testing failover, and their causes':
+        'Failover testlerinde bulunan hatalar ve nedenleri',
+    'What I saw':
+        'Ne gördüm',
+    'What caused it':
+        'Nedeni neydi',
+    'A replica restarted in a loop':
+        'Bir yedek sunucu sürekli yeniden başlıyordu',
+    'Its password was missing':
+        'Parolası eksikti',
+    'A former primary could not rejoin':
+        'Eski ana sunucu kümeye geri katılamıyordu',
+    "Its history had split from the new primary's after the promotion":
+        'Yeni ana sunucu devreye alınınca geçmişi ondan ayrılmıştı',
+    'The status page returned an error':
+        'Durum sayfası hata veriyordu',
+    'It tried to turn a live database connection into JSON':
+        'Açık bir veritabanı bağlantısını JSON’a çevirmeye çalışıyordu',
+    'Moved a PostgreSQL failover cluster to Kubernetes and wrote the Bash script that lets nodes find the primary and rejoin after a failover.':
+        'Bir PostgreSQL failover kümesini Kubernetes’e taşıdım; düğümlerin ana sunucuyu bulmasını ve failover’dan sonra geri katılmasını sağlayan Bash betiğini yazdım.',
     "A language model asked about Alzheimer's imaging answers confidently whether or not it knows. I wanted one that answers only from PubMed abstracts and cites a paper for every sentence.":
         'Alzheimer görüntülemesi sorulan bir dil modeli, bilse de bilmese de kendinden emin cevap verir. Sadece PubMed özetlerinden cevap veren ve her cümlesine makale kaynağı gösteren bir araç istedim.',
     'A retrieval-augmented generation service over 5,000 PubMed abstracts from 2015 to 2026: the closest passages are found in PostgreSQL and a language model answers from them. Every answer is checked: it must match a schema, and every sentence must cite a paper that was actually retrieved. If it fails twice, the service says it could not answer.':
@@ -57,15 +95,10 @@ T = {
         'Açık kohortlardaki ham taramaları eğitime hazır PET–MRI çiftlerine dönüştüren veri hattını kurdum; kayıt hatası veren taramaları kurtaran orijin düzeltmesini otomatikleştirdim.',
     '28 of 30 test questions got a cited answer, none with an uncited sentence. Runs in about 190 MB on a free server.':
         '30 test sorusunun 28’i kaynaklı cevap aldı, hiçbirinde kaynaksız cümle yok. Ücretsiz bir sunucuda yaklaşık 190 MB bellekle çalışıyor.',
-    'Recovery went from 15–30 minutes by hand to under 10 seconds, with no one involved.':
-        'Kurtarma süresi elle 15–30 dakikadan, kimse müdahale etmeden 10 saniyenin altına indi.',
     'Invalid model answers never become labels: every output passes a schema check first.':
         'Geçersiz model cevapları asla etikete dönüşmez: her çıktı önce şema kontrolünden geçer.',
-    'Automatic PostgreSQL failover on Kubernetes': 'Kubernetes üzerinde otomatik PostgreSQL failover',
     'Extended the data pipeline to more public cohorts; train and evaluate 3D deep learning models on PET and MRI.':
         'Veri hattını daha fazla açık kohorta genişlettim; PET ve MRI üzerinde 3B derin öğrenme modellerini eğitip değerlendiriyorum.',
-    'Automated PostgreSQL failover on Kubernetes; recovery time from 15–30 minutes to under 10 seconds.':
-        'Kubernetes üzerinde PostgreSQL failover’ını otomatikleştirdim; kurtarma süresi 15–30 dakikadan 10 saniyenin altına indi.',
     'Skip to selected work': 'Seçili çalışmalara geç',
     'Intro': 'Giriş',
     'Work': 'Projeler',
@@ -86,7 +119,6 @@ T = {
     "A real answer from NeuroLit. It answers from 5,000 PubMed abstracts and cites a paper for every sentence. The medical findings are the papers', not mine.":
         'NeuroLit’ten gerçek bir cevap. 5.000 PubMed özetinden cevap veriyor ve her cümle için bir makale gösteriyor. Tıbbi bulgular makalelere ait, bana değil.',
     'Bisoft · database failover': 'Bisoft · veritabanı failover',
-    'under 10 s': '10 sn altı',
     'The standby now takes over by itself instead of being promoted by hand.':
         'Yedek sunucu artık elle devreye alınmak yerine kendiliğinden devralıyor.',
     'Read the case': 'Projeyi oku',
@@ -205,22 +237,7 @@ T = {
     'Backend and DevOps intern': 'Backend ve DevOps stajyeri',
     'July to August 2025': 'Temmuz–Ağustos 2025',
     'PostgreSQL, Docker, Kubernetes, Bash': 'PostgreSQL, Docker, Kubernetes, Bash',
-    'When the primary PostgreSQL server failed, someone had to notice, connect and promote the standby by hand. That took 15 to 30 minutes, and the application was down the whole time.':
-        'Ana PostgreSQL sunucusu çöktüğünde birinin bunu fark etmesi, bağlanması ve yedek sunucuyu elle devreye alması gerekiyordu. Bu 15–30 dakika sürüyordu ve uygulama bu süre boyunca kapalı kalıyordu.',
     'What I did.': 'Ne yaptım.',
-    'I built a primary and standby pair kept in sync with WAL streaming replication, with the standby created automatically by':
-        'WAL streaming replication ile eşzamanlı tutulan bir ana–yedek sunucu çifti kurdum; yedek sunucu',
-    "and the setup scripted in Bash. I then moved the cluster to Kubernetes (StatefulSets, persistent volumes, ConfigMaps, Secrets and a headless Service) and connected it to the company's existing failover tools. I did not write those tools; my part was making the cluster work with them and testing failover end to end, again and again.":
-        'ile otomatik oluşturuluyor, kurulum Bash ile betikleniyor. Sonra kümeyi Kubernetes’e taşıdım (StatefulSet’ler, kalıcı birimler, ConfigMap’ler, Secret’lar ve headless Service) ve şirketin mevcut failover araçlarına bağladım. O araçları ben yazmadım; benim payım kümenin onlarla çalışmasını sağlamak ve failover’ı uçtan uca, tekrar tekrar test etmekti.',
-    'By hand': 'Elle',
-    '15 to 30 minutes': '15–30 dakika',
-    'Automated': 'Otomatik',
-    'under 10 seconds': '10 saniyenin altında',
-    '10 min': '10 dk',
-    '20 min': '20 dk',
-    '30 min': '30 dk',
-    'Drawn to scale. The darker half of the top bar is the best case, 15 minutes. At this scale, 10 seconds is the thin line inside the highlight.':
-        'Ölçekli çizim. Üst çubuğun koyu yarısı en iyi durum, 15 dakika. Bu ölçekte 10 saniye, vurgunun içindeki ince çizgi.',
     'Labelling product data with a local language model': 'Yerel bir dil modeliyle ürün verisi etiketleme',
     'An ingredient-safety checker needs labelled data: thousands of real ingredient lists, each marked safe or harmful. Labelling them by hand was not realistic, and sending them to a cloud model was not an option.':
         'Bir içerik güvenliği denetleyicisi etiketli veriye ihtiyaç duyar: her biri güvenli ya da zararlı olarak işaretlenmiş binlerce gerçek içerik listesi. Bunları elle etiketlemek gerçekçi değildi, buluttaki bir modele göndermek de seçenek değildi.',
@@ -307,7 +324,6 @@ ATTR = [  # (english, turkish) for attribute values and head tags; each must exi
     ('aria-label="Main"', 'aria-label="Ana menü"'),
     ('aria-label="Previous step"', 'aria-label="Önceki adım"'),
     ('aria-label="Next step"', 'aria-label="Sonraki adım"'),
-    ('aria-label="Time until the standby takes over: 15 to 30 minutes by hand, under 10 seconds automated, drawn to scale."', 'aria-label="Yedek sunucunun devralma süresi: elle 15–30 dakika, otomatik 10 saniyenin altında, ölçekli çizim."'),
     ('<li class="lang"><a href="tr/" hreflang="tr" lang="tr" aria-label="Türkçe">TR</a></li>', '<li class="lang"><a href="../" hreflang="en" lang="en" aria-label="English">EN</a></li>'),
 ]
 

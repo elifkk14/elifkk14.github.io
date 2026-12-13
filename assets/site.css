@@ -145,7 +145,7 @@
   .stats .go span{display:inline-block; transition:transform .2s var(--ease)}
   .stats a:hover .go span{transform:translateX(4px)}
   .stats .s-signal a{background:var(--signal); border-color:var(--signal); color:var(--on-signal)}
-  .stats .s-signal .label,.stats .s-signal del,.stats .s-signal p{color:color-mix(in srgb,var(--on-signal) 90%,transparent)}
+  .stats .s-signal .label,.stats .s-signal del,.stats .s-signal .of,.stats .s-signal p{color:color-mix(in srgb,var(--on-signal) 90%,transparent)}
   .stats .s-award a{background:var(--mark); border-color:color-mix(in srgb,var(--mark) 70%,var(--ink)); color:var(--ink)}
   .stats .s-award .label,.stats .s-award p,.stats .s-award .of{color:var(--ink-2)}
   .stats .s-award .label{padding-right:3.2rem}
@@ -192,6 +192,7 @@
   th:last-child,td:last-child{padding-right:0}
   thead th{font-family:var(--mono); font-weight:500; color:var(--ink-3); font-size:.7rem; letter-spacing:.05em; text-transform:uppercase; vertical-align:bottom}
   tbody tr:last-child td{border-bottom:none}
+  .causes th,.causes td{text-align:left; vertical-align:top; width:50%}
   tr.before td{color:var(--ink-3)}
   tr.before td.was{text-decoration:line-through; text-decoration-thickness:1px}
 

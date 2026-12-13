@@ -73,8 +73,8 @@
       </a></li>
       <li class="s-signal"><a href="#failover">
         <span class="label">Bisoft · database failover</span>
-        <span class="num"><del>15–30 min</del><span class="new">under 10 s</span></span>
-        <p>PostgreSQL on Kubernetes takes over by itself.</p>
+        <span class="num"><span class="new">5</span><span class="of">PostgreSQL pods</span></span>
+        <p>The largest cluster I ran on Kubernetes. Each node finds the primary by itself.</p>
       </a></li>
       <li class="s-sheet"><a href="#neurolit">
         <span class="label">NeuroLit · cited answers</span>
@@ -383,7 +383,7 @@
       <div class="meta">
         <span class="area">Backend · Infrastructure</span>
         <span class="label">Internship · Bisoft, Ankara</span>
-        <h3>Automatic PostgreSQL failover on Kubernetes</h3>
+        <h3>Moving a PostgreSQL failover cluster to Kubernetes</h3>
         <dl>
           <div><dt class="label">Role</dt><dd>Backend and DevOps intern</dd></div>
           <div><dt class="label">When</dt><dd>July to August 2025</dd></div>
@@ -391,24 +391,25 @@
         </dl>
       </div>
       <div class="story">
-        <p class="outcome"><span class="label">Outcome</span> Recovery went from 15–30 minutes by hand to under 10 seconds, with no one involved.</p>
+        <p class="outcome"><span class="label">Outcome</span> A cluster of up to five PostgreSQL pods on Kubernetes. Each node finds the primary, joins as a standby, and refuses to start if it sees two primaries.</p>
         <div class="prose kids">
-          <p><b>The problem.</b> When the primary PostgreSQL server failed, someone had to notice, connect and promote the standby by hand. That took 15 to 30 minutes, and the application was down the whole time.</p>
-          <p><b>What I did.</b> I built a primary and standby pair kept in sync with WAL streaming replication, with the standby created automatically by <code>pg_basebackup</code> and the setup scripted in Bash. I then moved the cluster to Kubernetes (StatefulSets, persistent volumes, ConfigMaps, Secrets and a headless Service) and connected it to the company's existing failover tools. I did not write those tools; my part was making the cluster work with them and testing failover end to end, again and again.</p>
+          <p><b>The problem.</b> After a failover, the primary is a different server, and on Kubernetes the addresses change too. A node that starts with old settings can follow the wrong server or come up as a second primary.</p>
+          <p><b>What I did.</b> Bisoft already had a failover manager that decides when to promote a standby. I did not write it. I packaged it with PostgreSQL 16 in Docker, fixed the PostgreSQL 12 paths and the promotion bug that stopped it from working, and moved the cluster to Kubernetes (StatefulSet, persistent volumes, ConfigMap, Secret and a headless Service).</p>
+          <p>I also wrote the Bash script each node runs when it starts. It finds the current primary through DNS and joins it as a standby. If a former primary cannot be rewound after a failover, the script rebuilds it from a fresh copy.</p>
+          <p><b>What broke.</b> I triggered failovers on purpose and traced each failure to its cause.</p>
         </div>
         <figure>
-          <div class="bars" role="img" aria-label="Time until the standby takes over: 15 to 30 minutes by hand, under 10 seconds automated, drawn to scale.">
-            <div class="bar-row">
-              <div class="bar-label">By hand<span>15 to 30 minutes</span></div>
-              <div class="track"><div class="b span"></div><div class="b best"></div></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-label">Automated<span>under 10 seconds</span></div>
-              <div class="track"><div class="b auto"></div></div>
-            </div>
+          <div class="table-scroll">
+            <table class="causes">
+              <caption class="sr">Failures found while testing failover, and their causes</caption>
+              <thead><tr><th scope="col">What I saw</th><th scope="col">What caused it</th></tr></thead>
+              <tbody>
+                <tr><td>A replica restarted in a loop</td><td>Its password was missing</td></tr>
+                <tr><td>A former primary could not rejoin</td><td>Its history had split from the new primary's after the promotion</td></tr>
+                <tr><td>The status page returned an error</td><td>It tried to turn a live database connection into JSON</td></tr>
+              </tbody>
+            </table>
           </div>
-          <p class="scale" aria-hidden="true"><span>0</span><span>10 min</span><span>20 min</span><span>30 min</span></p>
-          <figcaption>Drawn to scale. The darker half of the top bar is the best case, 15 minutes. At this scale, 10 seconds is the thin line inside the highlight.</figcaption>
         </figure>
       </div>
     </article>
@@ -482,7 +483,7 @@
         <div>
           <h3>Backend and DevOps intern</h3>
           <p class="where">Bisoft Bilgi Teknolojileri, Ankara</p>
-          <p>Automated PostgreSQL failover on Kubernetes; recovery time from 15–30 minutes to under 10 seconds.</p>
+          <p>Moved a PostgreSQL failover cluster to Kubernetes and wrote the Bash script that lets nodes find the primary and rejoin after a failover.</p>
         </div>
       </li>
       <li>
