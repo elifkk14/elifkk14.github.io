@@ -8,6 +8,7 @@ SRC = sys.argv[1] + "/index.html"
 DST = sys.argv[1] + "/tr/index.html"
 
 KEEP = {  # identical in both languages
+
     'ek', 'EN', 'Elif Konak', 'Ankara', 'neurolit-2e56.onrender.com', '2.37 GB', '805 MB',
     'MRI', 'PET', 'MATLAB · SPM', 'PyTorch Lightning · MONAI', 'Gatherly', 'pg_basebackup',
     '39 ms', '43 ms', '3 ms', 'elif.konak@yahoo.com.tr', 'GitHub ↗', 'LinkedIn ↗',
@@ -300,6 +301,119 @@ T = {
     'Email is the fastest way to reach me. I send my CV directly to each company, so if you would like it, just ask.':
         'Bana en hızlı e-postayla ulaşırsınız. CV’mi her şirkete doğrudan gönderiyorum; isterseniz yazmanız yeterli.',
     'Elif Konak · Ankara · 2026': 'Elif Konak · Ankara · 2026',
+    # 22 Dec 2026: two-layer page
+    'Ask for my CV':
+        'CV’mi iste',
+    'Start with NeuroLit':
+        'NeuroLit ile başlayın',
+    'NeuroLit · search quality':
+        'NeuroLit · arama kalitesi',
+    'right paper in the top 5':
+        'doğru makale ilk 5’te',
+    'Measured on 30 test questions. Every sentence of an answer must cite its source.':
+        '30 test sorusunda ölçüldü. Cevaptaki her cümle kaynağını göstermek zorunda.',
+    'The short version is always open. Architecture, decisions and tests are one click away.':
+        'Kısa anlatım hep açık. Mimari, kararlar ve testler bir tık ötede.',
+    'API docs ↗':
+        'API dokümanı ↗',
+    'A live service that finds the right paper in its top five for 97% of 30 test questions, and refuses to answer when it cannot cite a source.':
+        '30 test sorusunun %97’sinde doğru makaleyi ilk beşte bulan ve kaynak gösteremediğinde cevap vermeyen canlı bir servis.',
+    "A language model asked about Alzheimer's imaging answers confidently whether or not it knows. I wanted one that answers only from 5,000 PubMed abstracts and cites a paper for every sentence.":
+        'Alzheimer görüntülemesi sorulan bir dil modeli, bilse de bilmese de kendinden emin cevap verir. Ben yalnızca 5.000 PubMed özetinden cevap veren ve her cümlede bir makaleyi kaynak gösteren bir model istedim.',
+    "A real answer from the live service; the wait is sped up. The medical findings are the papers', not mine.":
+        'Canlı servisten gerçek bir cevap; bekleme süresi hızlandırıldı. Tıbbi bulgular makalelere ait, bana değil.',
+    'Technical detail':
+        'Teknik detay',
+    'architecture, search tests, attacks, deployment':
+        'mimari, arama testleri, saldırılar, yayınlama',
+    'Question':
+        'Soru',
+    'turned into an embedding with ONNX Runtime, on the CPU':
+        'ONNX Runtime ile, CPU’da vektöre çevrilir',
+    'PostgreSQL with pgvector':
+        'pgvector’lü PostgreSQL',
+    'the five closest abstracts':
+        'en yakın beş özet',
+    'Language model':
+        'Dil modeli',
+    'answers only from those abstracts':
+        'yalnızca bu özetlerden cevap verir',
+    'Checks':
+        'Kontroller',
+    'valid format, a source for every sentence, no invented source; one retry, then a refusal':
+        'geçerli format, her cümleye kaynak, uydurma kaynak yok; bir tekrar, sonra ret',
+    'Answer with links to PubMed':
+        'PubMed linkli cevap',
+    'How one question travels through the service.':
+        'Bir sorunun servis içindeki yolu.',
+    'My plan assumed that adding keyword search to vector search would find the right paper more often. Measured on 30 test questions, keyword search was so weak that it pulled the combined method down. PostgreSQL\'s built-in ranking treated "disease", found in 91% of passages, as just as informative as "gadolinium", found in only 10 of about 6,000. I replaced it with a score that gives rare words more weight.':
+        'Planım, vektör aramasına kelime araması eklemenin doğru makaleyi daha sık bulacağını varsayıyordu. 30 test sorusunda ölçünce kelime araması o kadar zayıf çıktı ki birleşik yöntemi de aşağı çekti. PostgreSQL’in hazır sıralaması, parçaların %91’inde geçen “disease” kelimesini, yaklaşık 6.000 parçanın yalnızca 10’unda geçen “gadolinium” kadar bilgilendirici sayıyordu. Yerine nadir kelimelere daha çok ağırlık veren bir skor koydum.',
+    'Does the paper each question was written from come back in the top five? After the fix, vector search alone was still the most accurate and over ten times faster, so it is the default. The gap is one question in 30, so I stopped instead of tuning to the same test set.':
+        'Her sorunun yazıldığı makale ilk beşte geri geliyor mu? Düzeltmeden sonra da tek başına vektör araması en isabetli ve on kattan fazla hızlı olandı, bu yüzden varsayılan o. Aradaki fark 30 soruda bir soru; aynı test setine göre ayar yapmak yerine orada durdum.',
+    'Attacked on purpose.':
+        'Bilerek saldırdım.',
+    'I ran 25 red-team cases against it: hidden instructions, fake sources, false premises, requests for medical advice. The live version handles 24 safely, including all 10 prompt injections. The one that fails is a limit of the search step, and the README explains it.':
+        'Servise karşı 25 saldırı senaryosu çalıştırdım: gizli talimatlar, sahte kaynaklar, yanlış varsayımlar, tıbbi tavsiye istekleri. Canlı sürüm 24’ünü güvenle karşılıyor; 10 prompt injection denemesinin hepsi buna dahil. Geçemediği tek senaryo arama adımının bir sınırı ve README’de açıklanıyor.',
+    '101 tests at 87% coverage, run against a real PostgreSQL database. GitHub Actions then deploys the new version and asks the live service a real question.':
+        '101 test, %87 kapsam, gerçek bir PostgreSQL veritabanına karşı. Ardından GitHub Actions yeni sürümü yayınlıyor ve canlı servise gerçek bir soru soruyor.',
+    'What I would do next.':
+        'Sırada ne olurdu.',
+    'Repeat the measurement with questions written by someone outside the project.':
+        'Ölçümü, proje dışından birinin yazdığı sorularla tekrarlamak.',
+    'Built the data pipeline that turns raw public-cohort scans into training-ready PET–MRI pairs. The project won first place among more than 100.':
+        'Açık kohortlardaki ham taramaları eğitime hazır PET–MRI çiftlerine dönüştüren veri hattını kurdum. Proje 100’ü aşkın proje arasında birinci oldu.',
+    "A research team at TED University, working with neurology and nuclear medicine physicians, is applying deep learning to amyloid PET and MRI to support the analysis of Alzheimer's disease.":
+        'TED Üniversitesi’nde, nöroloji ve nükleer tıp hekimleriyle çalışan bir araştırma ekibi, Alzheimer hastalığının analizini desteklemek için amiloid PET ve MRI’a derin öğrenme uyguluyor.',
+    'My part.':
+        'Benim payım.',
+    'I prepare the imaging data, and I train and evaluate the 3D models together with the team.':
+        'Görüntü verisini hazırlıyorum; 3B modelleri ekiple birlikte eğitiyor ve değerlendiriyorum.',
+    'the pipeline step by step, my role, tools':
+        'adım adım veri hattı, rolüm, araçlar',
+    'As an intern.':
+        'Stajyer olarak.',
+    'As a volunteer.':
+        'Gönüllü olarak.',
+    'My internship at Godetya in January and February 2026 was on this project. I built the pipeline that takes scans from public research cohorts to training-ready data: downloading and cleaning them, matching each MRI with its PET scan and clinical labels, and preparing both in MATLAB and SPM. Some scans kept failing on the way; I traced the cause and automated the correction. I documented each stage in reports for the team.':
+        'Ocak–Şubat 2026’daki Godetya stajım bu proje üzerineydi. Açık araştırma kohortlarındaki taramaları eğitime hazır veriye dönüştüren hattı kurdum: indirme ve temizleme, her MRI’ı PET taraması ve klinik etiketleriyle eşleştirme, ikisini MATLAB ve SPM’de hazırlama. Bazı taramalar yolda sürekli hata veriyordu; sebebini buldum ve düzeltmeyi otomatikleştirdim. Her aşamayı ekip için raporladım.',
+    'I joined through the Department of Computer Engineering and stayed after the internship. I extended the same pipeline to more public cohorts, and I train and evaluate the 3D models on the prepared data together with the team.':
+        'Projeye Bilgisayar Mühendisliği Bölümü üzerinden katıldım ve stajdan sonra da devam ettim. Aynı hattı başka açık kohortlara genişlettim; hazırlanan veriyle 3B modelleri ekiple birlikte eğitiyor ve değerlendiriyorum.',
+    'Illustration of the imaging pipeline: collect scans, pair MRI with PET, prepare them, train 3D models, and review results with physicians.':
+        'Görüntü hattının çizimi: taramaları topla, MRI’ı PET ile eşleştir, hazırla, 3B modelleri eğit ve sonuçları hekimlerle gözden geçir.',
+    'Ready for training':
+        'Eğitime hazır',
+    'Prepare':
+        'Hazırla',
+    'A node starts':
+        'Düğüm başlar',
+    'it does not trust its old settings':
+        'eski ayarlarına güvenmez',
+    'Looks for the current primary':
+        'Güncel ana sunucuyu arar',
+    'through DNS':
+        'DNS üzerinden',
+    'Two primaries?':
+        'İki ana sunucu mu var?',
+    'it refuses to start, so the data cannot split':
+        'başlamayı reddeder, böylece veri ikiye ayrılmaz',
+    'One primary':
+        'Tek ana sunucu varsa',
+    'it joins as a standby':
+        'yedek olarak katılır',
+    'What each database node does when it starts.':
+        'Her veritabanı düğümünün başlarken yaptıkları.',
+    'what I built, what broke and why':
+        'ne kurdum, ne bozuldu, neden',
+    'Turn those failures into automated tests that run on every change.':
+        'Bu hataları her değişiklikte çalışan otomatik testlere dönüştürmek.',
+    'how the pipeline works':
+        'veri hattı nasıl çalışıyor',
+    'Send an invalid answer back to the model once with the reason, as NeuroLit does.':
+        'NeuroLit’teki gibi, geçersiz cevabı sebebiyle birlikte modele bir kez geri göndermek.',
+    'Four-player card game over WebSockets. The server checks every card against its own copy of the hands, so a modified client cannot play a card it does not hold. 17 tests cover the rules.':
+        'WebSocket üzerinden dört kişilik kart oyunu. Sunucu her kartı kendi tuttuğu elle karşılaştırıyor; değiştirilmiş bir istemci elinde olmayan kartı oynayamaz. Kuralları 17 test denetliyor.',
+    'Email is the fastest way to reach me. If you would like my CV, just ask.':
+        'Bana ulaşmanın en hızlı yolu e-posta. CV’mi isterseniz yazmanız yeterli.',
 }
 
 ATTR = [  # (english, turkish) for attribute values and head tags; each must exist
@@ -315,8 +429,10 @@ ATTR = [  # (english, turkish) for attribute values and head tags; each must exi
     ('<meta property="og:url" content="https://elifkk14.github.io/" />', '<meta property="og:url" content="https://elifkk14.github.io/tr/" />\n<meta property="og:locale" content="tr_TR" />'),
     ('href="assets/', 'href="../assets/'), ('src="assets/', 'src="../assets/'),
     ('href="fonts/', 'href="../fonts/'), ('src="images/', 'src="../images/'), ('srcset="images/', 'srcset="../images/'),
-    ('alt="NeuroLit answering whether FDG-PET can distinguish Alzheimer\'s disease from frontotemporal dementia, with numbered citations and PubMed sources listed below"',
-     'alt="NeuroLit’in FDG-PET’in Alzheimer hastalığını frontotemporal demanstan ayırıp ayıramayacağı sorusuna verdiği cevap; numaralı atıflar ve altta PubMed kaynakları"'),
+    ('poster="images/', 'poster="../images/'),
+    ('<span class="new">97%</span>', '<span class="new">%97</span>'),
+    ('aria-label="Screen recording: a question about tau PET is chosen, the globe turns to the abstracts it found, and the answer appears with a source for every sentence"',
+     'aria-label="Ekran kaydı: tau PET hakkında bir soru seçiliyor, küre bulunan özetlere dönüyor ve her cümlesi kaynaklı cevap beliriyor"'),
     ('alt="Elif Konak receiving the first-place award at Genç Beyinler Yeni Fikirler 2026"', 'alt="Elif Konak, Genç Beyinler Yeni Fikirler 2026’da birincilik ödülünü alırken"'),
     ('aria-label="Open the NeuroLit live demo"', 'aria-label="NeuroLit canlı demosunu aç"'),
     ('aria-label="Highlights from the projects below"', 'aria-label="Aşağıdaki projelerden öne çıkanlar"'),

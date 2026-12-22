@@ -60,9 +60,11 @@
       <p class="lede">2026 Computer Engineering graduate, TED University. Recent work: 3D models on brain MRI and PET, a cited search service, and PostgreSQL failover on Kubernetes. Before I decide how something should work, I measure it.</p>
       <p class="actions">
         <a class="button" href="#work">See my work <span class="arr" aria-hidden="true">↓</span></a>
+        <a class="button ghost" href="mailto:elif.konak@yahoo.com.tr?subject=CV%20request">Ask for my CV</a>
         <a class="plain" href="https://neurolit-2e56.onrender.com">Ask NeuroLit a question <span aria-hidden="true">↗</span></a>
       </p>
-      <p class="route">Hiring for ML? <a href="#alzheimers">Start with the Alzheimer's project</a>. Hiring for backend? <a href="#failover">Start with the failover case</a>.</p>
+      <p class="route mail"><a href="mailto:elif.konak@yahoo.com.tr">elif.konak@yahoo.com.tr</a></p>
+      <p class="route">Hiring for ML? <a href="#neurolit">Start with NeuroLit</a>. Hiring for backend? <a href="#failover">Start with the failover case</a>.</p>
     </div>
     <ul class="stats" aria-label="Highlights from the projects below">
       <li class="s-award"><a href="#alzheimers">
@@ -77,9 +79,9 @@
         <p>The largest cluster I ran on Kubernetes. Each node finds the primary by itself.</p>
       </a></li>
       <li class="s-sheet"><a href="#neurolit">
-        <span class="label">NeuroLit · cited answers</span>
-        <span class="num"><span class="new">28/30</span></span>
-        <p>Test questions answered with sources. No uncited sentence reached the user.</p>
+        <span class="label">NeuroLit · search quality</span>
+        <span class="num"><span class="new">97%</span><span class="of">right paper in the top 5</span></span>
+        <p>Measured on 30 test questions. Every sentence of an answer must cite its source.</p>
       </a></li>
       <li class="s-ink"><a href="#neurolit">
         <span class="label">NeuroLit · Docker image</span>
@@ -96,8 +98,76 @@
   <div class="wrap">
     <div class="sec-head rv-head">
       <h2 class="display"><span class="m">Work</span></h2>
-      <p>For each one: the problem, what I did, what I measured and what it changed.</p>
+      <p>The short version is always open. Architecture, decisions and tests are one click away.</p>
     </div>
+
+    <article class="case rv" id="neurolit">
+      <div class="meta">
+        <span class="area">Machine learning · Retrieval</span>
+        <span class="label">Personal project</span>
+        <h3>NeuroLit: answers from neuroimaging papers, with sources</h3>
+        <dl>
+          <div><dt class="label">When</dt><dd>November 2026</dd></div>
+          <div><dt class="label">Built with</dt><dd>Python, FastAPI, PostgreSQL with pgvector, ONNX Runtime, Docker, GitHub Actions</dd></div>
+        </dl>
+        <p class="links"><a href="https://neurolit-2e56.onrender.com">Live demo ↗</a><a href="https://github.com/elifkk14/neurolit-rag">Code ↗</a><a href="https://neurolit-2e56.onrender.com/docs">API docs ↗</a></p>
+      </div>
+      <div class="story">
+        <p class="outcome"><span class="label">Outcome</span> A live service that finds the right paper in its top five for 97% of 30 test questions, and refuses to answer when it cannot cite a source.</p>
+        <div class="prose kids">
+          <p><b>The problem.</b> A language model asked about Alzheimer's imaging answers confidently whether or not it knows. I wanted one that answers only from 5,000 PubMed abstracts and cites a paper for every sentence.</p>
+        </div>
+        <figure class="demo">
+          <div class="frame">
+            <a class="bar" href="https://neurolit-2e56.onrender.com" aria-label="Open the NeuroLit live demo"><i></i><i></i><i></i><b>neurolit-2e56.onrender.com</b><em>wakes in ~1 min</em></a>
+            <video src="images/neurolit-demo.mp4" poster="images/neurolit-demo-poster.jpg" width="1200" height="672" muted loop playsinline controls preload="none" aria-label="Screen recording: a question about tau PET is chosen, the globe turns to the abstracts it found, and the answer appears with a source for every sentence"></video>
+          </div>
+          <figcaption>A real answer from the live service; the wait is sped up. The medical findings are the papers', not mine.</figcaption>
+        </figure>
+        <details class="deep">
+          <summary><span>Technical detail</span> <small>architecture, search tests, attacks, deployment</small></summary>
+          <div class="deep-in">
+<figure>
+          <ol class="flow">
+            <li><span>Question <small>turned into an embedding with ONNX Runtime, on the CPU</small></span></li>
+            <li><span>PostgreSQL with pgvector <small>the five closest abstracts</small></span></li>
+            <li><span>Language model <small>answers only from those abstracts</small></span></li>
+            <li class="check"><span>Checks <small>valid format, a source for every sentence, no invented source; one retry, then a refusal</small></span></li>
+            <li><span>Answer with links to PubMed</span></li>
+          </ol>
+          <figcaption>How one question travels through the service.</figcaption>
+        </figure>
+<div class="prose kids">
+<p><b>What I expected, and what I measured.</b> My plan assumed that adding keyword search to vector search would find the right paper more often. Measured on 30 test questions, keyword search was so weak that it pulled the combined method down. PostgreSQL's built-in ranking treated "disease", found in 91% of passages, as just as informative as "gadolinium", found in only 10 of about 6,000. I replaced it with a score that gives rare words more weight.</p>
+</div>
+<figure>
+          <div class="table-scroll tbl">
+            <table>
+              <caption class="sr">Retrieval results on 30 test questions</caption>
+              <thead>
+                <tr><th scope="col">Search method</th><th scope="col">Right paper in top 5</th><th scope="col" class="opt">Mean reciprocal rank</th><th scope="col">Search time</th></tr>
+              </thead>
+              <tbody>
+                <tr class="before"><td>Keyword, first version</td><td class="was">0.37</td><td class="opt"></td><td></td></tr>
+                <tr class="before"><td>Combined, first version</td><td class="was">0.80</td><td class="opt"></td><td></td></tr>
+                <tr><td>Keyword, rare words weighted</td><td>0.73</td><td class="opt">0.588</td><td>39 ms</td></tr>
+                <tr><td>Combined, after the fix</td><td>0.93</td><td class="opt">0.800</td><td>43 ms</td></tr>
+                <tr class="kept"><td><b>Vector only, kept</b></td><td><mark>0.97</mark></td><td class="opt"><mark>0.831</mark></td><td>3 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption>Does the paper each question was written from come back in the top five? After the fix, vector search alone was still the most accurate and over ten times faster, so it is the default. The gap is one question in 30, so I stopped instead of tuning to the same test set.</figcaption>
+        </figure>
+<div class="prose kids">
+<p><b>Attacked on purpose.</b> I ran 25 red-team cases against it: hidden instructions, fake sources, false premises, requests for medical advice. The live version handles 24 safely, including all 10 prompt injections. The one that fails is a limit of the search step, and the README explains it.</p>
+<p><b>Fitting it on a free server.</b> The first Docker image ran the embedding model on PyTorch and weighed 2.37 GB, too much for a server with 512 MB of memory. I switched to ONNX Runtime after checking that both give identical vectors, so the stored data and scores did not change. The image dropped to 805 MB and uses about 190 MB of memory.</p>
+<p><b>Tested.</b> 101 tests at 87% coverage, run against a real PostgreSQL database. GitHub Actions then deploys the new version and asks the live service a real question.</p>
+</div>
+          </div>
+        </details>
+        <p class="next"><b>What I would do next.</b> Repeat the measurement with questions written by someone outside the project.</p>
+      </div>
+    </article>
 
     <article class="case rv" id="alzheimers">
       <div class="meta">
@@ -111,14 +181,26 @@
         </dl>
       </div>
       <div class="story">
-        <p class="outcome"><span class="label">Outcome</span> Built the pipeline that turns raw public-cohort scans into training-ready PET–MRI pairs, and automated the origin fix that unblocked scans failing registration.</p>
+        <p class="outcome"><span class="label">Outcome</span> Built the data pipeline that turns raw public-cohort scans into training-ready PET–MRI pairs. The project won first place among more than 100.</p>
         <div class="prose kids">
-          <p><b>The project.</b> A research team at TED University, working with neurology and nuclear medicine physicians, is applying deep learning to amyloid PET and MRI to support the analysis of Alzheimer's disease. I joined through the Department of Computer Engineering and contribute as a volunteer.</p>
-          <p><b>My part, as an intern.</b> My internship at Godetya in January and February 2026 was on this project. I built the imaging data pipeline that takes the scans all the way to training-ready data: downloading and cleaning scans from public research cohorts, matching each MRI with its PET scan and clinical labels, and preprocessing both in MATLAB and SPM (registration, spatial normalisation, intensity standardisation and brain masking). When registration failed on some scans, I traced it to wrong image origins and automated the correction. I documented each stage in reports for the team.</p>
-          <p><b>My part, as a volunteer.</b> After the internship, I extended the same pipeline to more public cohorts, and I train and evaluate the 3D models on the prepared data together with the team.</p>
+          <p><b>The project.</b> A research team at TED University, working with neurology and nuclear medicine physicians, is applying deep learning to amyloid PET and MRI to support the analysis of Alzheimer's disease.</p>
+          <p><b>My part.</b> I prepare the imaging data, and I train and evaluate the 3D models together with the team.</p>
         </div>
-
-        <figure class="pipe" id="pipe">
+        <figure class="photo">
+          <picture>
+            <source srcset="images/award-genc-beyinler.webp" type="image/webp" />
+            <img src="images/award-genc-beyinler.jpg" alt="Elif Konak receiving the first-place award at Genç Beyinler Yeni Fikirler 2026" width="1200" height="842" loading="lazy" decoding="async" />
+          </picture>
+          <figcaption>First place among more than 100 projects at Genç Beyinler Yeni Fikirler 2026, an inter-university competition held with the Turkish Informatics Association.</figcaption>
+        </figure>
+        <details class="deep">
+          <summary><span>Technical detail</span> <small>the pipeline step by step, my role, tools</small></summary>
+          <div class="deep-in">
+<div class="prose kids">
+<p><b>As an intern.</b> My internship at Godetya in January and February 2026 was on this project. I built the pipeline that takes scans from public research cohorts to training-ready data: downloading and cleaning them, matching each MRI with its PET scan and clinical labels, and preparing both in MATLAB and SPM. Some scans kept failing on the way; I traced the cause and automated the correction. I documented each stage in reports for the team.</p>
+<p><b>As a volunteer.</b> I joined through the Department of Computer Engineering and stayed after the internship. I extended the same pipeline to more public cohorts, and I train and evaluate the 3D models on the prepared data together with the team.</p>
+</div>
+<figure class="pipe" id="pipe">
           <div class="pipe-top">
             <span class="label">The pipeline, step by step</span>
             <div class="pipe-ctrl">
@@ -129,14 +211,12 @@
           </div>
 
           <svg class="stage" viewBox="0 0 480 290" role="img" aria-labelledby="pipe-title">
-            <title id="pipe-title">Illustration of the imaging pipeline: collect scans, pair MRI with PET, fix image origins, preprocess, train 3D models, and review results with physicians.</title>
+            <title id="pipe-title">Illustration of the imaging pipeline: collect scans, pair MRI with PET, prepare them, train 3D models, and review results with physicians.</title>
             <defs>
               <path id="brain" d="M0,-45 C14,-47 33,-38 38,-18 C42,-2 41,18 33,32 C26,43 12,47 2,42 L0,40 L-2,42 C-12,47 -26,43 -33,32 C-41,18 -42,-2 -38,-18 C-33,-38 -14,-47 0,-45Z"/>
               <clipPath id="bclip"><use href="#brain"/></clipPath>
               <radialGradient id="gm" cx="50%" cy="45%" r="62%"><stop offset="0" stop-color="#c4c1bb"/><stop offset="1" stop-color="#7d7a74"/></radialGradient>
               <radialGradient id="hot"><stop offset="0" stop-color="#fff5b0"/><stop offset=".35" stop-color="#ffb12e"/><stop offset=".72" stop-color="#e5482c" stop-opacity=".75"/><stop offset="1" stop-color="#e5482c" stop-opacity="0"/></radialGradient>
-              <linearGradient id="uneven" x1="0" x2="1"><stop offset="0" stop-color="#2a2a28"/><stop offset=".3" stop-color="#d8d5ce"/><stop offset=".55" stop-color="#5a5853"/><stop offset=".8" stop-color="#f4f2ee"/><stop offset="1" stop-color="#3a3936"/></linearGradient>
-              <linearGradient id="even" x1="0" x2="1"><stop offset="0" stop-color="#1c1c1b"/><stop offset="1" stop-color="#f4f2ee"/></linearGradient>
               <symbol id="tile" viewBox="-60 -66 120 132"><rect x="-60" y="-66" width="120" height="132" rx="12" fill="#151514"/></symbol>
               <symbol id="skull" viewBox="-60 -66 120 132"><ellipse rx="50" ry="57" fill="none" stroke="#e2dfd8" stroke-width="5"/><ellipse rx="54.5" ry="61.5" fill="none" stroke="#6f6c66" stroke-width="2"/></symbol>
               <symbol id="mri" viewBox="-60 -66 120 132">
@@ -203,46 +283,21 @@
               <text x="240" y="275" text-anchor="middle" class="a-fade" style="--d:2.2s">Same participant, one record</text>
             </g>
 
-            <!-- 03 fix origins -->
+            <!-- 03 prepare -->
             <g class="scene" data-s="2">
-              <g transform="translate(170,145)"><g class="a-origin">
-                <use href="#tile" x="-60" y="-66" width="120" height="132"/><use href="#skull" x="-60" y="-66" width="120" height="132"/><use href="#mri" x="-60" y="-66" width="120" height="132"/>
-                <circle r="4.5" fill="#e5482c" stroke="#fff" stroke-width="1.5"/>
-              </g></g>
-              <g stroke="#4a32b0" stroke-width="1.3" stroke-dasharray="5 4" fill="none">
-                <path d="M80,145 H260"/><path d="M170,52 V238"/>
-              </g>
-              <circle cx="170" cy="145" r="11" fill="none" stroke="#4a32b0" stroke-width="1.5"/>
-              <text x="300" y="104">Image origin</text>
-              <g class="a-out" style="--d:1.6s"><text x="300" y="130" class="t-ink t-bad">Off centre, tilted</text><text x="300" y="150" class="t-ink" style="fill:#6d6a64">registration fails</text></g>
-              <g class="a-fade" style="--d:1.9s"><text x="300" y="130" class="t-ink t-sig">Corrected</text><text x="300" y="150" class="t-ink" style="fill:#6d6a64">automatically, every scan</text></g>
-              <text x="300" y="196">Reference point</text>
-              <circle cx="306" cy="214" r="4.5" fill="#e5482c" stroke="#fff" stroke-width="1.5"/>
-              <text x="318" y="218" class="t-ink" style="fill:#6d6a64">scan origin</text>
-            </g>
-
-            <!-- 04 preprocess -->
-            <g class="scene" data-s="3">
-              <g transform="translate(150,135)"><g class="a-norm">
+              <g transform="translate(150,140)"><g class="a-norm">
                 <use href="#tile" x="-60" y="-66" width="120" height="132"/>
-                <g class="a-out" style="--d:1.9s"><use href="#skull" x="-60" y="-66" width="120" height="132"/></g>
                 <use href="#mri" x="-60" y="-66" width="120" height="132"/>
                 <g class="a-reg"><use href="#pet" x="-60" y="-66" width="120" height="132"/></g>
               </g></g>
-              <rect x="90" y="222" width="120" height="10" rx="5" fill="url(#uneven)"/>
-              <rect x="90" y="222" width="120" height="10" rx="5" fill="url(#even)" class="a-fade" style="--d:2.5s"/>
-              <text x="150" y="252" text-anchor="middle">Intensity</text>
-              <g transform="translate(270,0)">
-                <g><circle cx="8" cy="82" r="8" fill="#fff" stroke="#121211" stroke-opacity=".25"/><path d="M4,82 l3,3 5,-6" fill="none" stroke="#4a32b0" stroke-width="2" class="a-pop" style="--d:1.1s"/><text x="24" y="86" class="t-ink">Registration</text></g>
-                <g><circle cx="8" cy="122" r="8" fill="#fff" stroke="#121211" stroke-opacity=".25"/><path d="M4,122 l3,3 5,-6" fill="none" stroke="#4a32b0" stroke-width="2" class="a-pop" style="--d:1.6s"/><text x="24" y="126" class="t-ink">Spatial normalisation</text></g>
-                <g><circle cx="8" cy="162" r="8" fill="#fff" stroke="#121211" stroke-opacity=".25"/><path d="M4,162 l3,3 5,-6" fill="none" stroke="#4a32b0" stroke-width="2" class="a-pop" style="--d:2.2s"/><text x="24" y="166" class="t-ink">Brain masking</text></g>
-                <g><circle cx="8" cy="202" r="8" fill="#fff" stroke="#121211" stroke-opacity=".25"/><path d="M4,202 l3,3 5,-6" fill="none" stroke="#4a32b0" stroke-width="2" class="a-pop" style="--d:2.8s"/><text x="24" y="206" class="t-ink">Intensity standardisation</text></g>
-                <text x="0" y="246">MATLAB · SPM</text>
+              <g transform="translate(260,0)">
+                <circle cx="8" cy="132" r="8" fill="#fff" stroke="#121211" stroke-opacity=".25"/><path d="M4,132 l3,3 5,-6" fill="none" stroke="#4a32b0" stroke-width="2" class="a-pop" style="--d:1.6s"/><text x="24" y="136" class="t-ink">Ready for training</text>
+                <text x="24" y="158">MATLAB · SPM</text>
               </g>
             </g>
 
-            <!-- 05 train -->
-            <g class="scene" data-s="4">
+            <!-- 04 train -->
+            <g class="scene" data-s="3">
               <g class="a-u2">
                 <g transform="translate(103,124) scale(.4)"><use href="#tile" x="-60" y="-66" width="120" height="132"/><use href="#mri" x="-60" y="-66" width="120" height="132"/></g>
                 <g transform="translate(96,131) scale(.4)"><use href="#tile" x="-60" y="-66" width="120" height="132"/><use href="#mri" x="-60" y="-66" width="120" height="132"/></g>
@@ -271,8 +326,8 @@
               <text x="240" y="258" text-anchor="middle" class="t-ink a-fade" style="--d:1.2s">PyTorch Lightning · MONAI</text>
             </g>
 
-            <!-- 06 review -->
-            <g class="scene" data-s="5">
+            <!-- 05 review -->
+            <g class="scene" data-s="4">
               <g transform="translate(60,70)"><g class="a-u2">
                 <rect width="220" height="150" rx="14" fill="#fff" stroke="#121211" stroke-opacity=".18"/>
                 <g transform="translate(46,62) scale(.5)"><use href="#tile" x="-60" y="-66" width="120" height="132"/><use href="#pet" x="-60" y="-66" width="120" height="132"/></g>
@@ -299,83 +354,16 @@
           <ol class="steps">
             <li><button type="button" data-go="0"><span class="bar"><span></span></span><span class="n">01</span><span class="k">Collect</span><span class="mine">my part</span></button></li>
             <li><button type="button" data-go="1"><span class="bar"><span></span></span><span class="n">02</span><span class="k">Pair</span><span class="mine">my part</span></button></li>
-            <li><button type="button" data-go="2"><span class="bar"><span></span></span><span class="n">03</span><span class="k">Fix origins</span><span class="mine">my part</span></button></li>
-            <li><button type="button" data-go="3"><span class="bar"><span></span></span><span class="n">04</span><span class="k">Preprocess</span><span class="mine">my part</span></button></li>
-            <li><button type="button" data-go="4"><span class="bar"><span></span></span><span class="n">05</span><span class="k">Train</span><span class="mine">my part</span></button></li>
-            <li><button type="button" data-go="5"><span class="bar"><span></span></span><span class="n">06</span><span class="k">Review</span><span class="mine">the team</span></button></li>
+            <li><button type="button" data-go="2"><span class="bar"><span></span></span><span class="n">03</span><span class="k">Prepare</span><span class="mine">my part</span></button></li>
+            <li><button type="button" data-go="3"><span class="bar"><span></span></span><span class="n">04</span><span class="k">Train</span><span class="mine">my part</span></button></li>
+            <li><button type="button" data-go="4"><span class="bar"><span></span></span><span class="n">05</span><span class="k">Review</span><span class="mine">the team</span></button></li>
           </ol>
           <p class="step-text" aria-live="polite"><b>Collect.</b> Download MRI, amyloid PET and clinical labels from public research cohorts, then clean them: scans that are incomplete or unusable are dropped before anything else happens.</p>
           <figcaption>A drawing of the process, not patient data. The methods and results are unpublished, so they stay with the team for now. I am glad to talk about my part in an interview.</figcaption>
         </figure>
-
-        <p class="used">Tools: Python, PyTorch, PyTorch Lightning, MONAI, ResNet3D, Vision Transformers, MATLAB, SPM, NIfTI, DICOM.</p>
-
-        <figure class="photo">
-          <picture>
-            <source srcset="images/award-genc-beyinler.webp" type="image/webp" />
-            <img src="images/award-genc-beyinler.jpg" alt="Elif Konak receiving the first-place award at Genç Beyinler Yeni Fikirler 2026" width="1200" height="842" loading="lazy" decoding="async" />
-          </picture>
-          <figcaption>First place among more than 100 projects at Genç Beyinler Yeni Fikirler 2026, an inter-university competition held with the Turkish Informatics Association.</figcaption>
-        </figure>
-      </div>
-    </article>
-
-    <article class="case rv" id="neurolit">
-      <div class="meta">
-        <span class="area">Machine learning · Retrieval</span>
-        <span class="label">Personal project</span>
-        <h3>NeuroLit: answers from neuroimaging papers, with sources</h3>
-        <dl>
-          <div><dt class="label">When</dt><dd>November 2026</dd></div>
-          <div><dt class="label">Built with</dt><dd>Python, FastAPI, PostgreSQL with pgvector, ONNX Runtime, Docker, GitHub Actions</dd></div>
-        </dl>
-        <p class="links"><a href="https://neurolit-2e56.onrender.com">Live demo ↗</a><a href="https://github.com/elifkk14/neurolit-rag">Code ↗</a></p>
-      </div>
-      <div class="story">
-        <p class="outcome"><span class="label">Outcome</span> 28 of 30 test questions got a cited answer, none with an uncited sentence. Runs in about 190 MB on a free server.</p>
-        <div class="prose kids">
-          <p><b>The problem.</b> A language model asked about Alzheimer's imaging answers confidently whether or not it knows. I wanted one that answers only from PubMed abstracts and cites a paper for every sentence.</p>
-          <p><b>What I built.</b> A retrieval-augmented generation service over 5,000 PubMed abstracts from 2015 to 2026: the closest passages are found in PostgreSQL and a language model answers from them. Every answer is checked: it must match a schema, and every sentence must cite a paper that was actually retrieved. If it fails twice, the service says it could not answer.</p>
-        </div>
-        <figure class="demo">
-          <a href="https://neurolit-2e56.onrender.com" aria-label="Open the NeuroLit live demo">
-            <span class="bar"><i></i><i></i><i></i><b>neurolit-2e56.onrender.com</b><em>wakes in ~1 min</em></span>
-            <span class="view">
-              <picture>
-                <source srcset="images/neurolit-answer.webp" type="image/webp" />
-                <img src="images/neurolit-answer.jpg" alt="NeuroLit answering whether FDG-PET can distinguish Alzheimer's disease from frontotemporal dementia, with numbered citations and PubMed sources listed below" width="1300" height="1741" decoding="async" />
-              </picture>
-            </span>
-          </a>
-          <figcaption>A real answer from NeuroLit. The medical findings are the papers', not mine.</figcaption>
-        </figure>
-        <div class="prose kids">
-          <p><b>What I expected, and what I measured.</b> My plan assumed that adding keyword search to vector search would find the right paper more often. I wrote 30 test questions and measured: keyword search was so weak that it pulled the combined method down. PostgreSQL's built-in ranking treated "disease", found in 91% of passages, as just as informative as "gadolinium", found in 10%. I replaced it with a score that gives rare words more weight.</p>
-        </div>
-
-        <figure>
-          <div class="table-scroll tbl">
-            <table>
-              <caption class="sr">Retrieval results on 30 test questions</caption>
-              <thead>
-                <tr><th scope="col">Search method</th><th scope="col">Right paper in top 5</th><th scope="col" class="opt">Mean reciprocal rank</th><th scope="col">Search time</th></tr>
-              </thead>
-              <tbody>
-                <tr class="before"><td>Keyword, first version</td><td class="was">0.37</td><td class="opt"></td><td></td></tr>
-                <tr class="before"><td>Combined, first version</td><td class="was">0.80</td><td class="opt"></td><td></td></tr>
-                <tr><td>Keyword, rare words weighted</td><td>0.73</td><td class="opt">0.588</td><td>39 ms</td></tr>
-                <tr><td>Combined, after the fix</td><td>0.93</td><td class="opt">0.800</td><td>43 ms</td></tr>
-                <tr class="kept"><td><b>Vector only, kept</b></td><td><mark>0.97</mark></td><td class="opt"><mark>0.831</mark></td><td>3 ms</td></tr>
-              </tbody>
-            </table>
+<p class="used">Tools: Python, PyTorch, PyTorch Lightning, MONAI, ResNet3D, Vision Transformers, MATLAB, SPM, NIfTI, DICOM.</p>
           </div>
-          <figcaption>Does the paper each question was written from come back in the top five? After the fix, vector search alone was still the most accurate and over ten times faster, so it is the default. The gap is one question in 30, so I stopped instead of tuning to my own test set.</figcaption>
-        </figure>
-
-        <div class="prose kids">
-          <p><b>Fitting it on a free server.</b> The first Docker image ran the embedding model on PyTorch and weighed 2.37 GB, too much for a server with 512 MB of memory. I switched to ONNX Runtime after checking that both give identical vectors, so the stored data and scores did not change. The image dropped to 805 MB and uses about 190 MB of memory.</p>
-          <p><b>Tested.</b> 60 tests at 84% coverage. GitHub Actions runs them against a real PostgreSQL database before publishing the image.</p>
-        </div>
+        </details>
       </div>
     </article>
 
@@ -393,12 +381,26 @@
       <div class="story">
         <p class="outcome"><span class="label">Outcome</span> A cluster of up to five PostgreSQL pods on Kubernetes. Each node finds the primary, joins as a standby, and refuses to start if it sees two primaries.</p>
         <div class="prose kids">
-          <p><b>The problem.</b> After a failover, the primary is a different server, and on Kubernetes the addresses change too. A node that starts with old settings can follow the wrong server or come up as a second primary.</p>
-          <p><b>What I did.</b> Bisoft already had a failover manager that decides when to promote a standby. I did not write it. I packaged it with PostgreSQL 16 in Docker, fixed the PostgreSQL 12 paths and the promotion bug that stopped it from working, and moved the cluster to Kubernetes (StatefulSet, persistent volumes, ConfigMap, Secret and a headless Service).</p>
-          <p>I also wrote the Bash script each node runs when it starts. It finds the current primary through DNS and joins it as a standby. If a former primary cannot be rewound after a failover, the script rebuilds it from a fresh copy.</p>
-          <p><b>What broke.</b> I triggered failovers on purpose and traced each failure to its cause.</p>
-        </div>
+<p><b>The problem.</b> After a failover, the primary is a different server, and on Kubernetes the addresses change too. A node that starts with old settings can follow the wrong server or come up as a second primary.</p>
+</div>
         <figure>
+          <ol class="flow">
+            <li><span>A node starts <small>it does not trust its old settings</small></span></li>
+            <li><span>Looks for the current primary <small>through DNS</small></span></li>
+            <li class="check"><span>Two primaries? <small>it refuses to start, so the data cannot split</small></span></li>
+            <li><span>One primary <small>it joins as a standby</small></span></li>
+          </ol>
+          <figcaption>What each database node does when it starts.</figcaption>
+        </figure>
+        <details class="deep">
+          <summary><span>Technical detail</span> <small>what I built, what broke and why</small></summary>
+          <div class="deep-in">
+<div class="prose kids">
+<p><b>What I did.</b> Bisoft already had a failover manager that decides when to promote a standby. I did not write it. I packaged it with PostgreSQL 16 in Docker, fixed the PostgreSQL 12 paths and the promotion bug that stopped it from working, and moved the cluster to Kubernetes (StatefulSet, persistent volumes, ConfigMap, Secret and a headless Service).</p>
+<p>I also wrote the Bash script each node runs when it starts. It finds the current primary through DNS and joins it as a standby. If a former primary cannot be rewound after a failover, the script rebuilds it from a fresh copy.</p>
+<p><b>What broke.</b> I triggered failovers on purpose and traced each failure to its cause.</p>
+</div>
+<figure>
           <div class="table-scroll">
             <table class="causes">
               <caption class="sr">Failures found while testing failover, and their causes</caption>
@@ -411,6 +413,9 @@
             </table>
           </div>
         </figure>
+          </div>
+        </details>
+        <p class="next"><b>What I would do next.</b> Turn those failures into automated tests that run on every change.</p>
       </div>
     </article>
 
@@ -428,9 +433,8 @@
       <div class="story">
         <p class="outcome"><span class="label">Outcome</span> Invalid model answers never become labels: every output passes a schema check first.</p>
         <div class="prose kids">
-          <p><b>The problem.</b> An ingredient-safety checker needs labelled data: thousands of real ingredient lists, each marked safe or harmful. Labelling them by hand was not realistic, and sending them to a cloud model was not an option.</p>
-          <p><b>What I did.</b> I built the labelling pipeline. It downloads the OpenFoodFacts and OpenBeautyFacts product dumps, several gigabytes each, and reads them in 100,000-row chunks so memory stays low. Each cleaned ingredient list goes to a Mistral model served by Ollama on the same machine, several requests at a time, and the model must answer in a fixed JSON format. Every answer is checked against a schema before it counts as a label.</p>
-        </div>
+<p><b>The problem.</b> An ingredient-safety checker needs labelled data: thousands of real ingredient lists, each marked safe or harmful. Labelling them by hand was not realistic, and sending them to a cloud model was not an option.</p>
+</div>
         <figure>
           <ol class="flow">
             <li><span>Product dumps <small>OpenFoodFacts and OpenBeautyFacts, read in chunks</small></span></li>
@@ -441,6 +445,15 @@
           </ol>
           <figcaption>The labelling pipeline. The validation step is the point of the design: the model's output is treated as untrusted input until it passes the schema.</figcaption>
         </figure>
+        <details class="deep">
+          <summary><span>Technical detail</span> <small>how the pipeline works</small></summary>
+          <div class="deep-in">
+<div class="prose kids">
+<p><b>What I did.</b> I built the labelling pipeline. It downloads the OpenFoodFacts and OpenBeautyFacts product dumps, several gigabytes each, and reads them in 100,000-row chunks so memory stays low. Each cleaned ingredient list goes to a Mistral model served by Ollama on the same machine, several requests at a time, and the model must answer in a fixed JSON format. Every answer is checked against a schema before it counts as a label.</p>
+</div>
+          </div>
+        </details>
+        <p class="next"><b>What I would do next.</b> Send an invalid answer back to the model once with the reason, as NeuroLit does.</p>
       </div>
     </article>
 
@@ -448,7 +461,7 @@
       <h3>Smaller projects</h3>
       <ul class="others kids">
         <li><b>Gatherly</b><p>Real-time chat with servers, channels, voice rooms and roles. Node.js, Socket.IO, WebRTC, MongoDB. <a href="https://gatherly-nu-flax.vercel.app/">Open the app</a></p></li>
-        <li><b>Spades, multiplayer</b><p>Four-player card game over WebSockets. The server holds the game state and rejects illegal moves, so a modified client cannot cheat. <a href="https://spades-server.vercel.app">Play it</a> or <a href="https://github.com/elifkk14/spades-server">read the code</a></p></li>
+        <li><b>Spades, multiplayer</b><p>Four-player card game over WebSockets. The server checks every card against its own copy of the hands, so a modified client cannot play a card it does not hold. 17 tests cover the rules. <a href="https://spades-server.vercel.app">Play it</a> or <a href="https://github.com/elifkk14/spades-server">read the code</a></p></li>
         <li><b>Cargo delivery simulation</b><p>Packages moving between cities in Java, on a stack, queue and linked list written from scratch, checked against four test scenarios. <a href="https://github.com/elifkk14/cargo-delivery-system">Read the code</a></p></li>
       </ul>
     </div>
@@ -515,7 +528,7 @@
     <div class="card">
       <h2 class="display"><span class="m">Say hello</span></h2>
       <p class="big"><a href="mailto:elif.konak@yahoo.com.tr">elif.konak@yahoo.com.tr</a></p>
-      <p class="prose muted">Email is the fastest way to reach me. I send my CV directly to each company, so if you would like it, just ask.</p>
+      <p class="prose muted">Email is the fastest way to reach me. If you would like my CV, just ask.</p>
       <p class="reach"><a href="https://github.com/elifkk14">GitHub ↗</a><a href="https://www.linkedin.com/in/elif-konakk/">LinkedIn ↗</a></p>
     </div>
     <p class="fine">Elif Konak · Ankara · 2026</p>

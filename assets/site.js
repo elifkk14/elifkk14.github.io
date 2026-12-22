@@ -38,6 +38,21 @@
     ['top','work','experience','contact'].forEach(function(id){ var el = document.getElementById(id); if (el) sio.observe(el); });
   }
 
+  /* demo video: plays only while it is on screen, never when reduced motion is asked for */
+  document.querySelectorAll('.demo video').forEach(function(v){
+    if (!hasIO || reduce) return;
+    var mine = false, stopped = false;              /* stopped: the visitor paused it */
+    v.addEventListener('pause', function(){ if (!mine) stopped = true; mine = false; });
+    v.addEventListener('play', function(){ stopped = false; });
+    new IntersectionObserver(function(es){
+      if (es[0].isIntersecting) { if (!stopped) { var p = v.play(); if (p) p.catch(function(){}); } }
+      else if (!v.paused) { mine = true; v.pause(); }
+    }, {threshold:.5}).observe(v);
+  });
+
+  /* a link to a project, or printing, should never land on hidden text */
+  addEventListener('beforeprint', function(){ document.querySelectorAll('details.deep').forEach(function(d){ d.open = true; }); });
+
   /* Alzheimer's pipeline */
   var fig = document.getElementById('pipe');
   if (!fig) return;
@@ -50,16 +65,14 @@
   COPY.en = [
     '<b>Collect.</b> Download MRI, amyloid PET and clinical labels from public research cohorts, then clean them: scans that are incomplete or unusable are dropped before anything else happens.',
     '<b>Pair.</b> Match each MRI with the PET scan and clinical label of the same participant, so every record the model sees is complete and consistent.',
-    '<b>Fix origins.</b> Registration failed on some scans. I traced it to wrong image origins and automated the correction, so no scan has to be fixed by hand.',
-    '<b>Preprocess.</b> Register PET to MRI, normalise both to a common brain space, mask out everything that is not brain and standardise intensities, in MATLAB and SPM.',
+    '<b>Prepare.</b> Clean and align the scans in MATLAB and SPM so that every pair is ready for training.',
     '<b>Train.</b> Feed the prepared 3D volumes to deep learning models, then train and evaluate them with PyTorch Lightning and MONAI.',
     '<b>Review.</b> Results go back to the research team and the neurology and nuclear medicine physicians. The model supports their analysis; it does not diagnose.'
   ];
   COPY.tr = [
     '<b>Topla.</b> Herkese açık araştırma kohortlarından MRI, amiloid PET ve klinik etiketleri indir, sonra temizle: eksik ya da kullanılamayan taramalar en başta ayıklanır.',
     '<b>Eşleştir.</b> Her MRI\'ı aynı katılımcının PET taramasıyla ve klinik etiketiyle eşleştir; böylece modelin gördüğü her kayıt eksiksiz ve tutarlı olur.',
-    '<b>Orijinleri düzelt.</b> Bazı taramalarda çakıştırma başarısız oluyordu. Sebebi yanlış görüntü orijinleriydi; düzeltmeyi otomatikleştirdim, hiçbir taramanın elle düzeltilmesi gerekmiyor.',
-    '<b>Ön işle.</b> PET\'i MRI\'a çakıştır, ikisini ortak bir beyin uzayına normalize et, beyin dışındaki her şeyi maskele ve yoğunlukları standartlaştır; MATLAB ve SPM ile.',
+    '<b>Hazırla.</b> Taramaları MATLAB ve SPM ile temizle ve hizala; böylece her çift eğitime hazır olur.',
     '<b>Eğit.</b> Hazırlanan 3B hacimleri derin öğrenme modellerine ver, sonra PyTorch Lightning ve MONAI ile eğit ve değerlendir.',
     '<b>Gözden geçir.</b> Sonuçlar araştırma ekibine ve nöroloji ile nükleer tıp hekimlerine döner. Model onların analizini destekler; teşhis koymaz.'
   ];

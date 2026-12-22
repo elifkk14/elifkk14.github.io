@@ -108,20 +108,35 @@
   .actions .plain{font-weight:550; color:var(--ink)}
   .actions small{display:block; width:100%; color:var(--ink-3); font-size:.88rem}
 
+  .button.ghost{background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--line-2)}
+  .button.ghost:hover{background:var(--signal); color:var(--on-signal); box-shadow:none}
+  .route.mail{font-size:1rem}
+  .route.mail + .route{margin-top:.5rem}
+
   /* the live demo, shown as what it is */
-  figure.demo{margin:1.8rem 0; max-width:var(--prose)}
-  .story .demo .view{height:26rem}
-  .demo a{display:block; color:inherit; text-decoration:none; background:var(--sheet); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
-  .demo a:hover{transform:translateY(-3px); box-shadow:0 1px 0 rgb(18 18 17 / .04),0 32px 50px -30px rgb(18 18 17 / .38)}
-  .demo .bar{display:flex; align-items:center; gap:.45rem; padding:.6rem .9rem; border-bottom:1px solid var(--line); font-size:.78rem; color:var(--ink-3); background:var(--paper)}
+  figure.demo{margin:1.8rem 0; padding:0; background:none; border:0}
+  .demo .frame{background:var(--sheet); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow)}
+  .demo .bar{display:flex; align-items:center; gap:.45rem; padding:.6rem .9rem; border-bottom:1px solid var(--line); font-size:.78rem; color:var(--ink-3); background:var(--paper); text-decoration:none}
+  .demo .bar:hover b{color:var(--signal); text-decoration:underline}
   .demo .bar i{width:.55rem; height:.55rem; border-radius:50%; background:var(--line-2)}
-  .demo .bar b{margin-left:.5rem; color:var(--ink-2); font-weight:550; font-family:var(--mono); font-size:.74rem}
+  .demo .bar b{margin-left:.5rem; color:var(--ink-2); font-weight:550; font-family:var(--mono); font-size:.74rem; overflow-wrap:anywhere}
   .demo .bar em{margin-left:auto; font-style:normal; color:var(--ink-2); font-weight:500; white-space:nowrap}
-  .demo .view{display:block; height:30rem; overflow:hidden; position:relative}
-  .demo .view::after{content:""; position:absolute; inset:auto 0 0 0; height:5rem; background:linear-gradient(to bottom,transparent,var(--sheet))}
-  .demo img{display:block; width:100%; height:auto}
-  .demo figcaption{font-size:.86rem; color:var(--ink-3); margin-top:.9rem}
-  @media (max-width:999px){ .demo{max-width:30rem} .demo .view{height:22rem} }
+  .demo video{display:block; width:100%; height:auto}
+
+  /* second layer: closed by default, opens in place, works without JavaScript */
+  .deep{margin:1.8rem 0; border:1px solid var(--line-2); border-radius:14px}
+  .deep summary{display:flex; align-items:baseline; flex-wrap:wrap; gap:.15rem .7rem; padding:.9rem 3rem .9rem 1.1rem; position:relative; cursor:pointer; list-style:none; border-radius:13px}
+  .deep summary::-webkit-details-marker{display:none}
+  .deep summary span{font-weight:640}
+  .deep summary small{font-size:.88rem; color:var(--ink-3)}
+  .deep summary::after{content:""; position:absolute; right:1.25rem; top:1.3rem; width:.5rem; height:.5rem; border:solid var(--ink-2); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .2s var(--ease)}
+  .deep[open] summary::after{transform:translateY(.25rem) rotate(225deg)}
+  .deep summary:hover{background:var(--signal-soft)}
+  .deep summary:hover span{color:var(--signal)}
+  .deep-in{padding:.4rem 1.1rem 1.1rem}
+  .deep-in > :first-child{margin-top:.6rem}
+  .deep-in > :last-child{margin-bottom:0}
+  .next{max-width:var(--prose); color:var(--ink-2)}
 
   /* ---------- measured changes: three cards ---------- */
   .stats{list-style:none; margin:0; padding:0; display:grid; gap:1rem}
@@ -277,7 +292,7 @@
   .on .a-pulse{animation:pulse 1.6s ease-in-out var(--d,0s) infinite}
   .on .a-dot{animation:dot 1.4s ease-in-out var(--d,0s) infinite}
 
-  .steps{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border-top:1px solid var(--line)}
+  .steps{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border-top:1px solid var(--line)}
   .steps li + li{border-left:1px solid var(--line)}
   .steps button{all:unset; box-sizing:border-box; cursor:pointer; display:block; width:100%; height:100%; padding:.75rem .7rem .85rem; position:relative; color:var(--ink-3)}
   .pipe:not(.js) .steps button{cursor:default}
@@ -367,11 +382,6 @@
   .anim .intro > div > :nth-child(2){animation-delay:0s}
   .anim .intro > div > :nth-child(3){animation-delay:0s}
   .anim .intro > div > :nth-child(4){animation-delay:0s}
-  /* the demo screenshot drifts slowly so the whole answer is seen */
-  @keyframes drift{0%,12%{transform:none} 88%,100%{transform:translateY(-14%)}}
-  .anim .demo img{animation:drift 14s ease-in-out 1.5s infinite alternate}
-  .demo a:hover img{animation-play-state:paused}
-
   @media (max-width:560px){
     body{font-size:1rem}
     .wrap{padding:0 1rem}
@@ -390,7 +400,7 @@
     .smaller{padding-top:1.5rem}
   }
   @media (prefers-reduced-motion:reduce){
-    .stats a,.demo a,.others li{transition:none}
+    .stats a,.others li,.deep summary::after{transition:none}
     .progress{display:none}
   }
   @media print{
